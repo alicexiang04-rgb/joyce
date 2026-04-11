@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>温柔决定器</title>
+  <style>
+    :root {
+      --bg: #f8f2ea;
+      --panel: rgba(255, 250, 245, 0.86);
+      --panel-strong: #fffaf5;
+      --text: #6e5b4f;
+      --subtext: #8a7568;
+      --accent: #e7bfa7;
+      --accent-2: #c9d8c0;
+      --accent-3: #f1d7df;
+      --line: rgba(154, 130, 115, 0.16);
+      --shadow: 0 12px 35px rgba(124, 93, 73, 0.08);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.8), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255, 228, 214, 0.55), transparent 35%),
+        linear-gradient(160deg, #f6efe7, #f7f3ee 45%, #f3efe9 100%);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .shell {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      line-height: 1.7;
+      color: var(--subtext);
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0 0;
+    }
+
+    .tab {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(249,241,234,0.95));
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(126, 99, 81, 0.06);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .tab:hover { transform: translateY(-2px); }
+
+    .tab.active {
+      background: linear-gradient(135deg, #f0ddcf, #f9efe8 60%, #ecf2e7);
+      box-shadow: 0 12px 24px rgba(126, 99, 81, 0.09);
+    }
+
+    .page {
+      display: none;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .sub {
+      margin: 0 0 16px;
+      color: var(--subtext);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.56);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 16px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--subtext);
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid rgba(149, 120, 100, 0.18);
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 15px;
+      background: rgba(255,255,255,0.85);
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(207, 164, 136, 0.6);
+      box-shadow: 0 0 0 3px rgba(231, 191, 167, 0.18);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button.primary, button.soft, button.danger, button.small {
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    button.primary:hover, button.soft:hover, button.danger:hover, button.small:hover {
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #e7bfa7, #f4ddd0 55%, #dbe6d3);
+      color: #6a5244;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(136, 99, 77, 0.12);
+    }
+
+    button.soft {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.78);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+    }
+
+    button.danger {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 241, 241, 0.95);
+      color: #9f6868;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid rgba(199, 147, 147, 0.16);
+    }
+
+    button.small {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.85);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(249,241,234,0.96), rgba(237,244,232,0.96));
+      border: 1px solid rgba(213, 181, 160, 0.18);
+      min-height: 106px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .result .big {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .result .desc {
+      color: var(--subtext);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--subtext);
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      max-height: 240px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--line);
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(233, 241, 228, 0.95);
+      color: #698062;
+      font-size: 12px;
+      width: fit-content;
+    }
+
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 22px solid #d79f87;
+      filter: drop-shadow(0 4px 6px rgba(146, 101, 78, 0.15));
+    }
+
+    canvas.wheel {
+      width: min(78vw, 320px);
+      height: min(78vw, 320px);
+      border-radius: 50%;
+      background: #f9f3ec;
+      box-shadow: 0 18px 35px rgba(132, 100, 79, 0.1), inset 0 0 0 10px rgba(255,255,255,0.55);
+      border: 8px solid rgba(255,255,255,0.72);
+      transform: rotate(0deg);
+      transition: transform 3.4s cubic-bezier(0.18, 0.88, 0.22, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .coin-stage, .dice-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      margin: 8px 0 6px;
+      perspective: 1000px;
+    }
+
+    .coin {
+      width: 132px;
+      height: 132px;
+      position: relative;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 12px 18px rgba(131, 103, 85, 0.16));
+    }
+
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      backface-visibility: hidden;
+      background: radial-gradient(circle at 30% 30%, #fffef9, #f4ddc8 58%, #e0b898 100%);
+      border: 6px solid rgba(255,255,255,0.6);
+      color: #6a5244;
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1.35;
+      box-shadow: inset 0 0 18px rgba(255,255,255,0.45);
+    }
+
+    .coin-face.back {
+      transform: rotateY(180deg);
+      background: radial-gradient(circle at 30% 30%, #fffef9, #e6efd9 58%, #b6c7aa 100%);
+    }
+
+    .coin.flipping {
+      animation: coinFlip 1.8s cubic-bezier(0.22, 0.88, 0.3, 1) forwards;
+    }
+
+    @keyframes coinFlip {
+      0% { transform: rotateY(var(--start-rot, 0deg)) translateY(0) scale(1); }
+      20% { transform: rotateY(calc(var(--start-rot, 0deg) + 360deg)) translateY(-18px) scale(1.04); }
+      50% { transform: rotateY(calc(var(--start-rot, 0deg) + 1080deg)) translateY(-44px) scale(1.08); }
+      80% { transform: rotateY(calc(var(--start-rot, 0deg) + 1800deg)) translateY(-12px) scale(1.02); }
+      100% { transform: rotateY(var(--end-rot, 0deg)) translateY(0) scale(1); }
+    }
+
+    .dice {
+      width: 120px;
+      height: 120px;
+      transform-style: preserve-3d;
+      position: relative;
+      transform: rotateX(-20deg) rotateY(25deg);
+      filter: drop-shadow(0 14px 18px rgba(131, 103, 85, 0.16));
+    }
+
+    .dice-face {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(247, 238, 229, 0.96));
+      border: 3px solid rgba(226, 206, 190, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: #6a5244;
+      font-weight: 700;
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.55);
+      line-height: 1.35;
+      font-size: 15px;
+    }
+
+    .dice-face:nth-child(1) { transform: rotateY(0deg) translateZ(60px); }
+    .dice-face:nth-child(2) { transform: rotateY(180deg) translateZ(60px); }
+    .dice-face:nth-child(3) { transform: rotateY(90deg) translateZ(60px); }
+    .dice-face:nth-child(4) { transform: rotateY(-90deg) translateZ(60px); }
+    .dice-face:nth-child(5) { transform: rotateX(90deg) translateZ(60px); }
+    .dice-face:nth-child(6) { transform: rotateX(-90deg) translateZ(60px); }
+
+    .dice.rolling {
+      animation: diceRoll 1.9s cubic-bezier(0.2, 0.86, 0.26, 1) forwards;
+    }
+
+    @keyframes diceRoll {
+      0% { transform: rotateX(var(--start-x, -20deg)) rotateY(var(--start-y, 25deg)) rotateZ(0deg) translateY(0); }
+      30% { transform: rotateX(calc(var(--start-x, -20deg) + 360deg)) rotateY(calc(var(--start-y, 25deg) + 540deg)) rotateZ(120deg) translateY(-14px); }
+      65% { transform: rotateX(calc(var(--start-x, -20deg) + 720deg)) rotateY(calc(var(--start-y, 25deg) + 900deg)) rotateZ(250deg) translateY(-26px); }
+      100% { transform: rotateX(var(--end-x, 0deg)) rotateY(var(--end-y, 0deg)) rotateZ(0deg) translateY(0); }
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--subtext);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 420px) {
+      .row, .row-3 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 24px; }
+      .coin { width: 112px; height: 112px; }
+      .coin-face { font-size: 16px; }
+      .dice, .dice-face { width: 104px; height: 104px; }
+      .dice-face:nth-child(1) { transform: rotateY(0deg) translateZ(52px); }
+      .dice-face:nth-child(2) { transform: rotateY(180deg) translateZ(52px); }
+      .dice-face:nth-child(3) { transform: rotateY(90deg) translateZ(52px); }
+      .dice-face:nth-child(4) { transform: rotateY(-90deg) translateZ(52px); }
+      .dice-face:nth-child(5) { transform: rotateX(90deg) translateZ(52px); }
+      .dice-face:nth-child(6) { transform: rotateX(-90deg) translateZ(52px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <h1>温柔决定器</h1>
+      <p>给犹豫一个柔软出口。这里没有催促，只有公平、安静和一点点仪式感。把决定交给硬币、骰子或转盘一小会儿。</p>
+      <div class="tabs">
+        <button class="tab active" data-page="coin">抛硬币</button>
+        <button class="tab" data-page="dice">掷骰子</button>
+        <button class="tab" data-page="food">今天吃什么</button>
+        <button class="tab" data-page="drink">今天喝什么</button>
+      </div>
+    </section>
+
+    <section class="page active" id="page-coin">
+      <h2>抛硬币</h2>
+      <p class="sub">两面完全等概率。程序会先公平抽取结果，再让硬币翻转落下，像一小颗金色月亮在手心里打了个旋。</p>
+      <div class="coin-stage">
+        <div class="coin" id="coin-visual">
+          <div class="coin-face front" id="coin-front-face">去</div>
+          <div class="coin-face back" id="coin-back-face">不去</div>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div class="card">
+          <label class="label">正面写什么</label>
+          <input id="coin-front" placeholder="例如：去" />
+          <div class="hint">默认会帮你填一个温柔的答案。</div>
+        </div>
+        <div class="card">
+          <label class="label">反面写什么</label>
+          <input id="coin-back" placeholder="例如：不去" />
+          <div class="hint">两面概率始终是 50% / 50%。</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="flip-btn">轻轻抛一次</button>
+        <button class="soft" id="flip-reset">恢复默认</button>
+      </div>
+      <div class="result" id="coin-result">
+        <div class="big">还没有落地</div>
+        <div class="desc">等你按下按钮，答案会安静地落在其中一面。</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-dice">
+      <h2>掷骰子</h2>
+      <p class="sub">六个面完全等概率。你可以把它当成六个选项的小型命运立方体，让它翻滚几圈后安静停住。</p>
+      <div class="dice-stage">
+        <div class="dice" id="dice-visual">
+          <div class="dice-face" data-face="1"></div>
+          <div class="dice-face" data-face="2"></div>
+          <div class="dice-face" data-face="3"></div>
+          <div class="dice-face" data-face="4"></div>
+          <div class="dice-face" data-face="5"></div>
+          <div class="dice-face" data-face="6"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row-3">
+          <input class="dice-input" data-index="0" placeholder="第 1 面" />
+          <input class="dice-input" data-index="1" placeholder="第 2 面" />
+          <input class="dice-input" data-index="2" placeholder="第 3 面" />
+          <input class="dice-input" data-index="3" placeholder="第 4 面" />
+          <input class="dice-input" data-index="4" placeholder="第 5 面" />
+          <input class="dice-input" data-index="5" placeholder="第 6 面" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="roll-btn">掷一下</button>
+        <button class="soft" id="roll-reset">恢复默认</button>
+      </div>
+      <div class="result" id="dice-result">
+        <div class="big">骰子还在手心里</div>
+        <div class="desc">等你松手，它会公平地停在某一面。</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-food">
+      <h2>今天吃什么</h2>
+      <p class="sub">转盘每一格都平均分配，先公平抽中结果，再旋转到那里。你可以筛选口味，也可以添加自己的食物。</p>
+      <div class="card-grid">
+        <div class="card">
+          <label class="label">口味分类</label>
+          <select id="food-filter"></select>
+          <div class="row" style="margin-top: 14px;">
+            <input id="food-name" placeholder="添加新食物，例如：番茄肥牛饭" />
+            <input id="food-category" placeholder="分类，例如：咸香" />
+          </div>
+          <div class="actions">
+            <button class="small" id="food-add">加入菜单</button>
+            <button class="soft" id="food-reset">恢复内置菜单</button>
+          </div>
+          <div class="list" id="food-list"></div>
+        </div>
+        <div class="card wheel-wrap">
+          <div class="pointer"></div>
+          <canvas class="wheel" id="food-wheel" width="320" height="320"></canvas>
+          <div class="actions">
+            <button class="primary" id="food-spin">转一下吧</button>
+          </div>
+          <div class="result" id="food-result" style="width: 100%;">
+            <div class="big">转盘还没开口</div>
+            <div class="desc">今天可以先把选择交给一圈柔软的风。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-drink">
+      <h2>今天喝什么</h2>
+      <p class="sub">奶茶、咖啡和轻饮都可以进转盘。概率绝对平均，不给任何品牌偷偷加戏。</p>
+      <div class="card-grid">
+        <div class="card">
+          <label class="label">饮品分类</label>
+          <select id="drink-filter"></select>
+          <div class="row" style="margin-top: 14px;">
+            <input id="drink-name" placeholder="添加新饮品，例如：冰美式" />
+            <input id="drink-category" placeholder="分类，例如：提神" />
+          </div>
+          <div class="actions">
+            <button class="small" id="drink-add">加入清单</button>
+            <button class="soft" id="drink-reset">恢复内置清单</button>
+          </div>
+          <div class="list" id="drink-list"></div>
+        </div>
+        <div class="card wheel-wrap">
+          <div class="pointer"></div>
+          <canvas class="wheel" id="drink-wheel" width="320" height="320"></canvas>
+          <div class="actions">
+            <button class="primary" id="drink-spin">转一下吧</button>
+          </div>
+          <div class="result" id="drink-result" style="width: 100%;">
+            <div class="big">杯子还空着</div>
+            <div class="desc">让转盘替你挑一口今天的心情。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">这个网页不需要安装环境。保存为 <strong>index.html</strong> 后，双击就能在浏览器里打开。</div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      coin: 'gentle-choice-coin-v1',
+      dice: 'gentle-choice-dice-v1',
+      food: 'gentle-choice-food-v1',
+      drink: 'gentle-choice-drink-v1'
+    };
+
+    const defaults = {
+      coin: { front: '去', back: '不去' },
+      dice: ['休息', '继续写', '去散步', '先吃饭', '再等等', '现在开始'],
+      food: [
+        { name: '黄焖鸡米饭', category: '咸香' },
+        { name: '麻辣烫', category: '麻辣' },
+        { name: '番茄肥牛饭', category: '咸香' },
+        { name: '皮蛋瘦肉粥', category: '清淡' },
+        { name: '寿司', category: '生冷' },
+        { name: '牛肉面', category: '咸香' },
+        { name: '螺蛳粉', category: '麻辣' },
+        { name: '轻食沙拉', category: '清淡' },
+        { name: '饺子', category: '咸香' },
+        { name: '凉皮', category: '生冷' },
+        { name: '糖水', category: '甜口' },
+        { name: '炒饭', category: '咸香' }
+      ],
+      drink: [
+        { name: '霸王茶姬 伯牙绝弦', category: '奶茶' },
+        { name: '喜茶 多肉葡萄', category: '果茶' },
+        { name: '瑞幸 生椰拿铁', category: '咖啡' },
+        { name: '库迪 美式', category: '咖啡' },
+        { name: '蜜雪冰城 柠檬水', category: '清爽' },
+        { name: '古茗 超A芝士葡萄', category: '果茶' },
+        { name: '茶百道 杨枝甘露', category: '甜口' },
+        { name: '奈雪 茉莉初雪', category: '奶茶' },
+        { name: 'Manner 拿铁', category: '咖啡' },
+        { name: '无糖乌龙茶', category: '清爽' }
+      ]
+    };
+
+    const state = {
+      coin: load(STORAGE_KEYS.coin, defaults.coin),
+      dice: load(STORAGE_KEYS.dice, defaults.dice),
+      food: load(STORAGE_KEYS.food, defaults.food),
+      drink: load(STORAGE_KEYS.drink, defaults.drink),
+      foodFilter: '全部',
+      drinkFilter: '全部',
+      foodRotation: 0,
+      drinkRotation: 0
+    };
+
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function save(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function randomInt(max) {
+      const array = new Uint32Array(1);
+      crypto.getRandomValues(array);
+      return array[0] % max;
+    }
+
+    function pickUniform(items) {
+      return items[randomInt(items.length)];
+    }
+
+    function setResult(el, title, desc) {
+      el.innerHTML = `<div class="big">${escapeHtml(title)}</div><div class="desc">${escapeHtml(desc)}</div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    const pages = ['coin', 'dice', 'food', 'drink'];
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => switchPage(btn.dataset.page));
+    });
+
+    function switchPage(page) {
+      document.querySelectorAll('.tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === page);
+      });
+      pages.forEach(name => {
+        document.getElementById(`page-${name}`).classList.toggle('active', name === page);
+      });
+    }
+
+    const coinFront = document.getElementById('coin-front');
+    const coinBack = document.getElementById('coin-back');
+    const coinResult = document.getElementById('coin-result');
+    const coinVisual = document.getElementById('coin-visual');
+    const coinFrontFace = document.getElementById('coin-front-face');
+    const coinBackFace = document.getElementById('coin-back-face');
+    coinFront.value = state.coin.front;
+    coinBack.value = state.coin.back;
+    coinFrontFace.textContent = state.coin.front;
+    coinBackFace.textContent = state.coin.back;
+
+    function refreshCoinFaces() {
+      coinFrontFace.textContent = coinFront.value.trim() || defaults.coin.front;
+      coinBackFace.textContent = coinBack.value.trim() || defaults.coin.back;
+    }
+
+    [coinFront, coinBack].forEach(input => {
+      input.addEventListener('input', () => {
+        state.coin = {
+          front: coinFront.value.trim() || defaults.coin.front,
+          back: coinBack.value.trim() || defaults.coin.back
+        };
+        refreshCoinFaces();
+        save(STORAGE_KEYS.coin, state.coin);
+      });
+    });
+
+    document.getElementById('flip-btn').addEventListener('click', () => {
+      const index = randomInt(2);
+      const result = index === 0 ? (coinFront.value.trim() || defaults.coin.front) : (coinBack.value.trim() || defaults.coin.back);
+      const desc = index === 0
+        ? '答案轻轻落在这一面。你可以先顺着它往前走一步。'
+        : '这一次，风把你带向了另一边。也许这样更轻松。';
+      const endRotation = index === 0 ? '2160deg' : '2340deg';
+      coinVisual.classList.remove('flipping');
+      void coinVisual.offsetWidth;
+      coinVisual.style.setProperty('--start-rot', '0deg');
+      coinVisual.style.setProperty('--end-rot', endRotation);
+      coinVisual.classList.add('flipping');
+      setTimeout(() => setResult(coinResult, result, desc), 1700);
+    });
+
+    document.getElementById('flip-reset').addEventListener('click', () => {
+      state.coin = JSON.parse(JSON.stringify(defaults.coin));
+      coinFront.value = state.coin.front;
+      coinBack.value = state.coin.back;
+      refreshCoinFaces();
+      coinVisual.classList.remove('flipping');
+      coinVisual.style.transform = 'rotateY(0deg)';
+      save(STORAGE_KEYS.coin, state.coin);
+      setResult(coinResult, '还没有落地', '等你按下按钮，答案会安静地落在其中一面。');
+    });
+
+    const diceInputs = Array.from(document.querySelectorAll('.dice-input'));
+    const diceVisual = document.getElementById('dice-visual');
+    const diceFaceEls = Array.from(document.querySelectorAll('.dice-face'));
+
+    function refreshDiceFaces() {
+      const values = diceInputs.map((item, index) => item.value.trim() || `选项 ${index + 1}`);
+      diceFaceEls.forEach((face, i) => {
+        face.textContent = values[i];
+      });
+    }
+
+    const diceOrientations = {
+      0: { x: '0deg', y: '0deg' },
+      1: { x: '0deg', y: '180deg' },
+      2: { x: '0deg', y: '-90deg' },
+      3: { x: '0deg', y: '90deg' },
+      4: { x: '-90deg', y: '0deg' },
+      5: { x: '90deg', y: '0deg' }
+    };
+
+    diceInputs.forEach((input, i) => {
+      input.value = state.dice[i] || '';
+      input.addEventListener('input', () => {
+        state.dice = diceInputs.map((item, index) => item.value.trim() || `选项 ${index + 1}`);
+        refreshDiceFaces();
+        save(STORAGE_KEYS.dice, state.dice);
+      });
+    });
+    refreshDiceFaces();
+
+    const diceResult = document.getElementById('dice-result');
+    document.getElementById('roll-btn').addEventListener('click', () => {
+      const items = diceInputs.map((item, index) => item.value.trim() || `选项 ${index + 1}`);
+      const index = randomInt(6);
+      const result = items[index];
+      const end = diceOrientations[index];
+      diceVisual.classList.remove('rolling');
+      void diceVisual.offsetWidth;
+      diceVisual.style.setProperty('--start-x', '-20deg');
+      diceVisual.style.setProperty('--start-y', '25deg');
+      diceVisual.style.setProperty('--end-x', end.x);
+      diceVisual.style.setProperty('--end-y', end.y);
+      diceVisual.classList.add('rolling');
+      setTimeout(() => {
+        setResult(diceResult, result, `六个面机会相同，这次停在了第 ${index + 1} 面。让它替你先做一个小决定。`);
+      }, 1800);
+    });
+
+    document.getElementById('roll-reset').addEventListener('click', () => {
+      state.dice = JSON.parse(JSON.stringify(defaults.dice));
+      diceInputs.forEach((input, i) => input.value = state.dice[i]);
+      refreshDiceFaces();
+      diceVisual.classList.remove('rolling');
+      diceVisual.style.transform = 'rotateX(-20deg) rotateY(25deg)';
+      save(STORAGE_KEYS.dice, state.dice);
+      setResult(diceResult, '骰子还在手心里', '等你松手，它会公平地停在某一面。');
+    });
+
+    function getCategories(items) {
+      return ['全部', ...Array.from(new Set(items.map(item => item.category).filter(Boolean)))];
+    }
+
+    function renderFilter(selectEl, items, selected) {
+      const categories = getCategories(items);
+      selectEl.innerHTML = categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+      selectEl.value = categories.includes(selected) ? selected : '全部';
+    }
+
+    function filteredItems(items, filter) {
+      return filter === '全部' ? items : items.filter(item => item.category === filter);
+    }
+
+    function renderList(listEl, items, onDelete) {
+      listEl.innerHTML = items.map((item, index) => `
+        <div class="item">
+          <div class="meta">
+            <div class="title">${escapeHtml(item.name)}</div>
+            <div class="tag">${escapeHtml(item.category || '未分类')}</div>
+          </div>
+          <button class="danger" data-index="${index}">删除</button>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('.danger').forEach(btn => {
+        btn.addEventListener('click', () => onDelete(Number(btn.dataset.index)));
+      });
+    }
+
+    function drawWheel(canvas, items, rotation = 0) {
+      const ctx = canvas.getContext('2d');
+      const { width, height } = canvas;
+      const cx = width / 2;
+      const cy = height / 2;
+      const radius = width / 2 - 8;
+      ctx.clearRect(0, 0, width, height);
+
+      if (!items.length) {
+        ctx.fillStyle = '#f7f0e7';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#8a7568';
+        ctx.font = '16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('没有可用选项', cx, cy);
+        return;
+      }
+
+      const colors = ['#f4ddd0', '#dfe9d8', '#f1d7df', '#f3e6cf', '#d9e7ea', '#eadfef'];
+      const anglePer = (Math.PI * 2) / items.length;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation * Math.PI / 180);
+      ctx.translate(-cx, -cy);
+
+      items.forEach((item, index) => {
+        const start = -Math.PI / 2 + index * anglePer;
+        const end = start + anglePer;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + anglePer / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#6d594d';
+        ctx.font = items.length > 10 ? '12px sans-serif' : '13px sans-serif';
+        const text = item.name.length > 10 ? item.name.slice(0, 10) + '…' : item.name;
+        ctx.fillText(text, radius - 18, 4);
+        ctx.restore();
+      });
+
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,250,245,0.96)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+    }
+
+    function spinWheel(canvas, items, currentRotation, onUpdateRotation) {
+      if (!items.length) return null;
+      const pickedIndex = randomInt(items.length);
+      const picked = items[pickedIndex];
+      const anglePer = 360 / items.length;
+      const centerAngle = pickedIndex * anglePer + anglePer / 2;
+      const targetAtTop = 360 - centerAngle;
+      const extraSpins = 360 * (5 + randomInt(3));
+      const finalRotation = currentRotation + extraSpins + targetAtTop;
+      canvas.style.transform = `rotate(${finalRotation}deg)`;
+      onUpdateRotation(finalRotation);
+      return picked;
+    }
+
+    const foodFilter = document.getElementById('food-filter');
+    const foodList = document.getElementById('food-list');
+    const foodWheel = document.getElementById('food-wheel');
+    const foodResult = document.getElementById('food-result');
+    const foodName = document.getElementById('food-name');
+    const foodCategory = document.getElementById('food-category');
+
+    function renderFood() {
+      renderFilter(foodFilter, state.food, state.foodFilter);
+      state.foodFilter = foodFilter.value;
+      const show = filteredItems(state.food, state.foodFilter);
+      renderList(foodList, state.food, (index) => {
+        state.food.splice(index, 1);
+        save(STORAGE_KEYS.food, state.food);
+        renderFood();
+      });
+      drawWheel(foodWheel, show);
+    }
+
+    foodFilter.addEventListener('change', () => {
+      state.foodFilter = foodFilter.value;
+      renderFood();
+    });
+
+    document.getElementById('food-add').addEventListener('click', () => {
+      const name = foodName.value.trim();
+      const category = foodCategory.value.trim() || '未分类';
+      if (!name) return;
+      state.food.push({ name, category });
+      save(STORAGE_KEYS.food, state.food);
+      foodName.value = '';
+      foodCategory.value = '';
+      renderFood();
+    });
+
+    document.getElementById('food-reset').addEventListener('click', () => {
+      state.food = JSON.parse(JSON.stringify(defaults.food));
+      save(STORAGE_KEYS.food, state.food);
+      state.foodFilter = '全部';
+      foodWheel.style.transform = 'rotate(0deg)';
+      state.foodRotation = 0;
+      setResult(foodResult, '转盘还没开口', '今天可以先把选择交给一圈柔软的风。');
+      renderFood();
+    });
+
+    document.getElementById('food-spin').addEventListener('click', () => {
+      const show = filteredItems(state.food, state.foodFilter);
+      if (!show.length) {
+        setResult(foodResult, '没有可选项', '这个分类现在空空的，先加一点食物进去吧。');
+        return;
+      }
+      const picked = spinWheel(foodWheel, show, state.foodRotation, (value) => state.foodRotation = value);
+      setTimeout(() => {
+        setResult(foodResult, picked.name, `这一圈停在了“${picked.category || '未分类'}”里。今天先试试它，省下一点犹豫。`);
+      }, 3450);
+    });
+
+    const drinkFilter = document.getElementById('drink-filter');
+    const drinkList = document.getElementById('drink-list');
+    const drinkWheel = document.getElementById('drink-wheel');
+    const drinkResult = document.getElementById('drink-result');
+    const drinkName = document.getElementById('drink-name');
+    const drinkCategory = document.getElementById('drink-category');
+
+    function renderDrink() {
+      renderFilter(drinkFilter, state.drink, state.drinkFilter);
+      state.drinkFilter = drinkFilter.value;
+      const show = filteredItems(state.drink, state.drinkFilter);
+      renderList(drinkList, state.drink, (index) => {
+        state.drink.splice(index, 1);
+        save(STORAGE_KEYS.drink, state.drink);
+        renderDrink();
+      });
+      drawWheel(drinkWheel, show);
+    }
+
+    drinkFilter.addEventListener('change', () => {
+      state.drinkFilter = drinkFilter.value;
+      renderDrink();
+    });
+
+    document.getElementById('drink-add').addEventListener('click', () => {
+      const name = drinkName.value.trim();
+      const category = drinkCategory.value.trim() || '未分类';
+      if (!name) return;
+      state.drink.push({ name, category });
+      save(STORAGE_KEYS.drink, state.drink);
+      drinkName.value = '';
+      drinkCategory.value = '';
+      renderDrink();
+    });
+
+    document.getElementById('drink-reset').addEventListener('click', () => {
+      state.drink = JSON.parse(JSON.stringify(defaults.drink));
+      save(STORAGE_KEYS.drink, state.drink);
+      state.drinkFilter = '全部';
+      drinkWheel.style.transform = 'rotate(0deg)';
+      state.drinkRotation = 0;
+      setResult(drinkResult, '杯子还空着', '让转盘替你挑一口今天的心情。');
+      renderDrink();
+    });
+
+    document.getElementById('drink-spin').addEventListener('click', () => {
+      const show = filteredItems(state.drink, state.drinkFilter);
+      if (!show.length) {
+        setResult(drinkResult, '没有可选项', '这个分类暂时没有内容，先放一点饮品进去吧。');
+        return;
+      }
+      const picked = spinWheel(drinkWheel, show, state.drinkRotation, (value) => state.drinkRotation = value);
+      setTimeout(() => {
+        setResult(drinkResult, picked.name, `这一次转盘把手指停在了“${picked.category || '未分类'}”。今天喝它，也许会顺一点。`);
+      }, 3450);
+    });
+
+    renderFood();
+    renderDrink();
+  </script>
+</body>
+</html>
